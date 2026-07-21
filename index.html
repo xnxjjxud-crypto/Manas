@@ -1,0 +1,379 @@
+```html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manas Age Calculator</title>
+    <!-- Tailwind CSS for Premium Styling -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Poppins', 'sans-serif'],
+                    },
+                    colors: {
+                        brand: {
+                            light: '#818cf8',
+                            DEFAULT: '#6366f1',
+                            dark: '#4f46e5',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Custom Scrollbar and basic resets */
+        body {
+            background-color: #0f172a;
+            color: #f8fafc;
+            overflow-x: hidden;
+        }
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #1e293b;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #4f46e5;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #6366f1;
+        }
+        .glass-card {
+            background: rgba(30, 41, 59, 0.7);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        .animate-fade-in {
+            animation: fadeIn 0.5s ease-out forwards;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        input[type="date"]::-webkit-calendar-picker-indicator {
+            filter: invert(1);
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col relative antialiased selection:bg-brand-DEFAULT selection:text-white">
+    
+    <!-- Background Gradient Orbs -->
+    <div class="fixed top-[-10%] left-[-10%] w-96 h-96 bg-brand-dark rounded-full mix-blend-multiply filter blur-[128px] opacity-40 z-0 animate-pulse"></div>
+    <div class="fixed bottom-[-10%] right-[-10%] w-96 h-96 bg-purple-600 rounded-full mix-blend-multiply filter blur-[128px] opacity-40 z-0 animate-pulse" style="animation-delay: 2s;"></div>
+
+    <div class="z-10 flex-grow container mx-auto px-4 py-10 max-w-4xl flex flex-col items-center">
+        
+        <!-- Header -->
+        <header class="text-center mb-10 w-full animate-fade-in">
+            <h1 class="text-4xl md:text-5xl font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-brand-light via-purple-400 to-pink-400 mb-3 drop-shadow-sm">
+                Manas Age Calculator
+            </h1>
+            <p class="text-slate-400 text-lg">Calculate your exact age with precision and style.</p>
+        </header>
+
+        <!-- Main Calculator Section -->
+        <main class="w-full grid grid-cols-1 md:grid-cols-2 gap-8 mb-12">
+            
+            <!-- Input Card -->
+            <div class="glass-card rounded-3xl p-6 md:p-8 shadow-2xl animate-fade-in" style="animation-delay: 0.1s;">
+                <h2 class="text-2xl font-semibold mb-6 flex items-center gap-3 text-white">
+                    <i class="fa-solid fa-calendar-days text-brand-light"></i> Enter Details
+                </h2>
+                
+                <div class="space-y-5">
+                    <div>
+                        <label for="dob" class="block text-sm font-medium text-slate-300 mb-2">Date of Birth</label>
+                        <input type="date" id="dob" class="w-full bg-slate-800/50 border border-slate-600 rounded-xl px-4 py-3 text-white focus:outline-none focus:ring-2 focus:ring-brand-light transition-all">
+                    </div>
+                    
+                    <div>
+                        <label for="targetDate" class="block text-sm font-medium text-slate-300 mb-2">Calculate age at the date of (Optional)</label>
+                        <input type="date" id="targetDate" class="w-full bg-slate-800/50 border border-slate-600 rounded-xl px-4 py-3 text-white focus:outline-none focus:ring-2 focus:ring-brand-light transition-all">
+                    </div>
+
+                    <button onclick="calculateAge()" class="w-full bg-gradient-to-r from-brand-dark to-purple-600 hover:from-brand-DEFAULT hover:to-purple-500 text-white font-bold py-3 px-6 rounded-xl shadow-lg transform transition-all duration-200 hover:-translate-y-1 hover:shadow-brand-DEFAULT/30 mt-4">
+                        Calculate Age
+                    </button>
+                </div>
+            </div>
+
+            <!-- Results Card -->
+            <div id="resultCard" class="glass-card rounded-3xl p-6 md:p-8 shadow-2xl opacity-50 transition-all duration-500 flex flex-col justify-center animate-fade-in" style="animation-delay: 0.2s;">
+                <div id="placeholderText" class="text-center text-slate-400">
+                    <i class="fa-solid fa-hourglass-start text-4xl mb-4 opacity-50"></i>
+                    <p>Enter your Date of Birth and click calculate to see the magic.</p>
+                </div>
+
+                <div id="resultContent" class="hidden space-y-6">
+                    <h2 class="text-2xl font-semibold text-center text-white border-b border-slate-700 pb-4">
+                        Your Exact Age
+                    </h2>
+                    
+                    <!-- Main Age -->
+                    <div class="flex justify-center items-end gap-2 text-center">
+                        <div class="flex flex-col items-center">
+                            <span id="resYears" class="text-5xl font-bold text-brand-light">0</span>
+                            <span class="text-sm text-slate-400 uppercase tracking-wider font-semibold">Years</span>
+                        </div>
+                        <span class="text-3xl text-slate-500 mb-6">-</span>
+                        <div class="flex flex-col items-center">
+                            <span id="resMonths" class="text-5xl font-bold text-purple-400">0</span>
+                            <span class="text-sm text-slate-400 uppercase tracking-wider font-semibold">Months</span>
+                        </div>
+                        <span class="text-3xl text-slate-500 mb-6">-</span>
+                        <div class="flex flex-col items-center">
+                            <span id="resDays" class="text-5xl font-bold text-pink-400">0</span>
+                            <span class="text-sm text-slate-400 uppercase tracking-wider font-semibold">Days</span>
+                        </div>
+                    </div>
+
+                    <!-- Extra Details -->
+                    <div class="bg-slate-800/50 rounded-xl p-4 mt-6 border border-slate-700">
+                        <h3 class="text-sm font-semibold text-slate-300 mb-3 uppercase tracking-wider">Extra Information</h3>
+                        <div class="grid grid-cols-2 gap-4 text-sm">
+                            <div class="flex justify-between border-b border-slate-700 pb-2">
+                                <span class="text-slate-400">Total Months:</span>
+                                <span id="totMonths" class="font-bold text-white">0</span>
+                            </div>
+                            <div class="flex justify-between border-b border-slate-700 pb-2">
+                                <span class="text-slate-400">Total Weeks:</span>
+                                <span id="totWeeks" class="font-bold text-white">0</span>
+                            </div>
+                            <div class="flex justify-between border-b border-slate-700 pb-2">
+                                <span class="text-slate-400">Total Days:</span>
+                                <span id="totDays" class="font-bold text-white">0</span>
+                            </div>
+                            <div class="flex justify-between border-b border-slate-700 pb-2">
+                                <span class="text-slate-400">Next Birthday:</span>
+                                <span id="nextBirthday" class="font-bold text-brand-light">0 Days</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <!-- Feedback & Contact Section -->
+        <div class="w-full grid grid-cols-1 md:grid-cols-2 gap-8 mb-10 animate-fade-in" style="animation-delay: 0.3s;">
+            
+            <!-- Feedback Form -->
+            <div class="glass-card rounded-3xl p-6 md:p-8 shadow-xl">
+                <h3 class="text-xl font-bold text-white mb-4 flex items-center gap-2">
+                    <i class="fa-solid fa-comment-dots text-purple-400"></i> Leave a Feedback
+                </h3>
+                <form id="feedbackForm" onsubmit="submitFeedback(event)" class="space-y-4">
+                    <div>
+                        <input type="text" id="fbName" placeholder="Your Name" required class="w-full bg-slate-800/50 border border-slate-600 rounded-lg px-4 py-2.5 text-white focus:outline-none focus:border-purple-500 transition-colors">
+                    </div>
+                    <div>
+                        <textarea id="fbMessage" rows="3" placeholder="Your valuable feedback..." required class="w-full bg-slate-800/50 border border-slate-600 rounded-lg px-4 py-2.5 text-white focus:outline-none focus:border-purple-500 transition-colors resize-none"></textarea>
+                    </div>
+                    <button type="submit" class="w-full bg-slate-700 hover:bg-purple-600 text-white font-medium py-2.5 rounded-lg transition-colors flex justify-center items-center gap-2">
+                        <span>Submit Feedback</span> <i class="fa-solid fa-paper-plane text-sm"></i>
+                    </button>
+                    <div id="feedbackSuccess" class="hidden text-green-400 text-sm text-center font-medium mt-2">
+                        Thank you for your feedback! It means a lot.
+                    </div>
+                </form>
+            </div>
+
+            <!-- Contact Info -->
+            <div class="glass-card rounded-3xl p-6 md:p-8 shadow-xl flex flex-col justify-center">
+                <h3 class="text-xl font-bold text-white mb-6 flex items-center gap-2">
+                    <i class="fa-solid fa-address-card text-pink-400"></i> Developer Contact
+                </h3>
+                <p class="text-slate-400 text-sm mb-6">Designed and developed by Manas. Feel free to reach out for queries or custom website development.</p>
+                
+                <div class="space-y-4">
+                    <a href="tel:+919437197191" class="group flex items-center gap-4 bg-slate-800/50 p-3 rounded-xl border border-slate-700 hover:border-green-500 transition-all cursor-pointer">
+                        <div class="w-10 h-10 rounded-full bg-green-500/20 text-green-400 flex items-center justify-center group-hover:bg-green-500 group-hover:text-white transition-all">
+                            <i class="fa-solid fa-phone"></i>
+                        </div>
+                        <div class="flex flex-col">
+                            <span class="text-xs text-slate-400">Call Me</span>
+                            <span class="text-white font-medium">+91 9437197191</span>
+                        </div>
+                    </a>
+                    
+                    <a href="https://wa.me/919437197191" target="_blank" class="group flex items-center gap-4 bg-slate-800/50 p-3 rounded-xl border border-slate-700 hover:border-green-400 transition-all cursor-pointer">
+                        <div class="w-10 h-10 rounded-full bg-green-400/20 text-green-400 flex items-center justify-center group-hover:bg-green-400 group-hover:text-white transition-all text-xl">
+                            <i class="fa-brands fa-whatsapp"></i>
+                        </div>
+                        <div class="flex flex-col">
+                            <span class="text-xs text-slate-400">WhatsApp</span>
+                            <span class="text-white font-medium">+91 9437197191</span>
+                        </div>
+                    </a>
+
+                    <a href="mailto:manasranjantudu89@gmail.com" class="group flex items-center gap-4 bg-slate-800/50 p-3 rounded-xl border border-slate-700 hover:border-blue-400 transition-all cursor-pointer">
+                        <div class="w-10 h-10 rounded-full bg-blue-400/20 text-blue-400 flex items-center justify-center group-hover:bg-blue-400 group-hover:text-white transition-all">
+                            <i class="fa-solid fa-envelope"></i>
+                        </div>
+                        <div class="flex flex-col w-full overflow-hidden">
+                            <span class="text-xs text-slate-400">Email Me</span>
+                            <span class="text-white font-medium truncate">manasranjantudu89@gmail.com</span>
+                        </div>
+                    </a>
+                </div>
+            </div>
+        </div>
+        
+        <footer class="text-center text-slate-500 text-sm pb-6">
+            &copy; 2026 Manas Age Calculator. All rights reserved.
+        </footer>
+
+    </div>
+
+    <!-- Message Box (Toast) for errors -->
+    <div id="toast" class="fixed top-5 right-5 transform translate-x-full opacity-0 transition-all duration-300 z-50 bg-red-500 text-white px-6 py-3 rounded-lg shadow-lg flex items-center gap-3">
+        <i class="fa-solid fa-circle-exclamation"></i>
+        <span id="toastMessage">Error message here</span>
+    </div>
+
+    <script>
+        // Set today's date as default for the target date
+        const today = new Date();
+        const yyyy = today.getFullYear();
+        const mm = String(today.getMonth() + 1).padStart(2, '0');
+        const dd = String(today.getDate()).padStart(2, '0');
+        document.getElementById('targetDate').value = `${yyyy}-${mm}-${dd}`;
+
+        function showToast(message) {
+            const toast = document.getElementById('toast');
+            document.getElementById('toastMessage').innerText = message;
+            toast.classList.remove('translate-x-full', 'opacity-0');
+            setTimeout(() => {
+                toast.classList.add('translate-x-full', 'opacity-0');
+            }, 3000);
+        }
+
+        function calculateAge() {
+            const dobInput = document.getElementById('dob').value;
+            const targetInput = document.getElementById('targetDate').value;
+
+            if (!dobInput) {
+                showToast("Please enter your Date of Birth first!");
+                return;
+            }
+
+            const dob = new Date(dobInput);
+            const target = new Date(targetInput);
+
+            if (dob > target) {
+                showToast("Date of birth cannot be greater than the target date.");
+                return;
+            }
+
+            // Calculation Logic (Age calculation in years, months, days)
+            let years = target.getFullYear() - dob.getFullYear();
+            let months = target.getMonth() - dob.getMonth();
+            let days = target.getDate() - dob.getDate();
+
+            if (days < 0) {
+                months--;
+                // Get days in previous month
+                const prevMonth = new Date(target.getFullYear(), target.getMonth(), 0);
+                days += prevMonth.getDate();
+            }
+
+            if (months < 0) {
+                years--;
+                months += 12;
+            }
+
+            // Extra Info calculations
+            const timeDiff = target.getTime() - dob.getTime();
+            const totalDays = Math.floor(timeDiff / (1000 * 3600 * 24));
+            const totalWeeks = Math.floor(totalDays / 7);
+            const totalMonths = (years * 12) + months;
+
+            // Next Birthday Calculation
+            let nextBirthdayDate = new Date(dob);
+            nextBirthdayDate.setFullYear(target.getFullYear());
+            if (nextBirthdayDate < target) {
+                nextBirthdayDate.setFullYear(target.getFullYear() + 1);
+            }
+            const nextBirthdayDiff = nextBirthdayDate.getTime() - target.getTime();
+            const nextBirthdayDays = Math.ceil(nextBirthdayDiff / (1000 * 3600 * 24));
+
+            // Animate Numbers
+            animateValue("resYears", 0, years, 1000);
+            animateValue("resMonths", 0, months, 1000);
+            animateValue("resDays", 0, days, 1000);
+            
+            document.getElementById("totMonths").innerText = totalMonths.toLocaleString();
+            document.getElementById("totWeeks").innerText = totalWeeks.toLocaleString();
+            document.getElementById("totDays").innerText = totalDays.toLocaleString();
+            
+            let nextBdayText = nextBirthdayDays === 0 ? "Today! 🎉" : `${nextBirthdayDays} Days`;
+            document.getElementById("nextBirthday").innerText = nextBdayText;
+
+            // UI Changes
+            const resultCard = document.getElementById("resultCard");
+            resultCard.classList.remove('opacity-50');
+            document.getElementById("placeholderText").classList.add('hidden');
+            document.getElementById("resultContent").classList.remove('hidden');
+            document.getElementById("resultContent").classList.add('animate-fade-in');
+        }
+
+        // Smooth number animation function
+        function animateValue(id, start, end, duration) {
+            if (start === end) {
+                document.getElementById(id).innerHTML = end;
+                return;
+            }
+            let range = end - start;
+            let current = start;
+            let increment = end > start ? 1 : -1;
+            let stepTime = Math.abs(Math.floor(duration / range));
+            let obj = document.getElementById(id);
+            let timer = setInterval(function() {
+                current += increment;
+                obj.innerHTML = current;
+                if (current == end) {
+                    clearInterval(timer);
+                }
+            }, stepTime);
+        }
+
+        // Feedback Form Submission Simulation
+        function submitFeedback(e) {
+            e.preventDefault();
+            const btn = e.target.querySelector('button');
+            const originalText = btn.innerHTML;
+            
+            btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Sending...';
+            btn.disabled = true;
+
+            // Simulate API call delay
+            setTimeout(() => {
+                document.getElementById('feedbackSuccess').classList.remove('hidden');
+                e.target.reset();
+                btn.innerHTML = originalText;
+                btn.disabled = false;
+
+                // Hide success message after 4 seconds
+                setTimeout(() => {
+                    document.getElementById('feedbackSuccess').classList.add('hidden');
+                }, 4000);
+            }, 1000);
+        }
+    </script>
+</body>
+</html>
+
+```
+
